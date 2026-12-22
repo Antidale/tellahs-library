@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
-using System.IO.Pipelines;
-using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using DSharpPlus.Commands.ArgumentModifiers;
 using DSharpPlus.Commands.Processors.SlashCommands.Metadata;
 using DSharpPlus.Commands.Trees.Metadata;
@@ -127,7 +127,13 @@ The Racing Clubs clubs are kind of like the FE equivalent of a bowling league. G
 
             try
             {
-                var response = await httpClient!.GetFromJsonAsync<List<Guide>>($"Guide?searchText={searchValue}&limit=10");
+                var opts = new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    Converters = { new JsonStringEnumConverter() }
+                };
+
+                var response = await httpClient!.GetFromJsonAsync<List<Guide>>($"Guide?searchText={searchValue}&limit=10", opts);
 
                 //TODO: figure out the best way to handle this in a switch expression, or similar.
                 var text = response is null || response.Count == 0
